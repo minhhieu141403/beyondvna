@@ -794,7 +794,7 @@
       '<canvas id="laPv" width="440" height="440" class="lapv"></canvas><p class="lab cvt" id="laInfo"></p>' +
       '<div class="lamode"><label><input type="radio" name="lamode" value="convert" checked> Chuyển ảnh thành tranh nét</label>' +
       '<label><input type="radio" name="lamode" value="keep"> Ảnh của tôi đã là tranh nét (chỉ xoá phông)</label></div>' +
-      '<div class="laai" id="laAiBox" hidden><button type="button" class="btn o sm" id="laAi">Làm nét bằng AI</button><span class="lab" id="laAiLeft"></span></div>' +
+      '<div class="laai" id="laAiBox" hidden><span class="lab">Bấm làm nét để gửi ảnh đến Cloudflare xử lý.</span><button type="button" class="btn o sm" id="laAi">Làm nét bằng AI</button><span class="lab" id="laAiLeft"></span></div>' +
       '<div class="lbt"><button type="button" class="btn o sm" id="laAgain">Chọn ảnh khác</button> <button type="button" class="btn sm" id="laGo">Thêm vào ví</button></div></div>';
     document.body.appendChild(mo);
     var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true; fi.id = 'laFile'; document.body.appendChild(fi);

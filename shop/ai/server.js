@@ -1,13 +1,16 @@
-// Làm nét ảnh thành tranh nét bằng Gemini, có giới hạn lượt để không phát sinh chi phí ngoài ý muốn.
+// Làm nét ảnh thành tranh nét bằng Cloudflare Workers AI, có giới hạn lượt để không phát sinh chi phí ngoài ý muốn.
 // Gắn vào server Express (đặt TRƯỚC app.use(express.json()) vì ảnh khá lớn):
 //   app.use('/api/ai', require('./ai/server')());
-// Cần biến môi trường GEMINI_API_KEY. Không có khoá thì tính năng tự tắt, trang vẫn chạy bình thường.
+// Cần CLOUDFLARE_ACCOUNT_ID và CLOUDFLARE_API_TOKEN. Không có khoá thì tính năng tự tắt, trang vẫn chạy bình thường.
 const fs = require('fs');
 const defaults = require('./config');
 
 module.exports = function createAI(opts) {
   const cfg = Object.assign({}, defaults, (opts && opts.config) || {});
   const fetchFn = (opts && opts.fetch) || (typeof fetch === 'function' ? fetch : null);
+  const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const key = process.env.CLOUDFLARE_API_TOKEN;
+  const enabled = !!(account && key && fetchFn);
   const PROMPT = 'Convert this photo into a clean black ink line drawing on a pure white background. ' +
     'Use simple, bold, continuous outlines and keep only the essential shapes of the main subject. ' +
     'Minimal detail: no shading, no gradients, no hatching, no textures, no text, no background elements. ' +
@@ -31,12 +34,11 @@ module.exports = function createAI(opts) {
     roll();
     const used = (db.ip && db.ip[ip]) || 0;
     const left = Math.max(0, Math.min(cfg.perIpPerDay - used, cfg.globalPerDay - db.dayTotal, cfg.globalPerMonth - db.monthTotal));
-    return { enabled: !!process.env.GEMINI_API_KEY && !!fetchFn, left, perDay: cfg.perIpPerDay };
+    return { enabled: enabled, left, perDay: cfg.perIpPerDay };
   }
 
   async function lineart(ip, body) {
-    const key = process.env.GEMINI_API_KEY;
-    if (!key || !fetchFn) return { status: 503, json: { error: 'Tính năng AI chưa được bật' } };
+    if (!enabled) return { status: 503, json: { error: 'Tính năng AI chưa được bật' } };
     const q = quota(ip);
     if (q.left <= 0) return { status: 429, json: { error: 'Hôm nay đã hết lượt làm nét bằng AI. Bạn vẫn có thể dùng bản thường, hoặc thử lại vào ngày mai.' } };
     const m = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String((body && body.image) || ''));
@@ -46,15 +48,26 @@ module.exports = function createAI(opts) {
     db.ip[ip] = (db.ip[ip] || 0) + 1; db.dayTotal++; db.monthTotal++; await save();
     const refund = async () => { db.ip[ip] = Math.max(0, (db.ip[ip] || 1) - 1); db.dayTotal = Math.max(0, db.dayTotal - 1); db.monthTotal = Math.max(0, db.monthTotal - 1); await save(); };
     try {
-      const r = await fetchFn('https://generativelanguage.googleapis.com/v1beta/models/' + cfg.model + ':generateContent', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({ contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: m[1], data: m[2] } }] }], generationConfig: { responseModalities: ['IMAGE'] } })
+      const form = new FormData();
+      form.set('prompt', PROMPT);
+      form.set('input_image_0', new Blob([Buffer.from(m[2], 'base64')], { type: m[1] }), 'photo.' + m[1].split('/')[1]);
+      const url = 'https://api.cloudflare.com/client/v4/accounts/' + encodeURIComponent(account) + '/ai/run/' + cfg.model;
+      const r = await fetchFn(url, {
+        method: 'POST', headers: { Authorization: 'Bearer ' + key },
+        body: form, signal: AbortSignal.timeout(60000), redirect: 'error'
       });
-      const j = await r.json().catch(() => ({}));
-      const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
-      const img = parts.map((p) => p.inlineData || p.inline_data).filter(Boolean)[0];
-      if (!r.ok || !img || !img.data) { await refund(); console.error('[ai] Gemini lỗi', r.status, JSON.stringify(j).slice(0, 300)); return { status: 502, json: { error: 'AI chưa tạo được hình, bạn thử lại hoặc dùng bản thường.' } }; }
-      return { status: 200, json: { image: 'data:' + (img.mimeType || img.mime_type || 'image/png') + ';base64,' + img.data, left: quota(ip).left } };
+      const type = (r.headers.get('content-type') || '').split(';')[0];
+      let image;
+      if (r.ok && ['image/png', 'image/jpeg', 'image/webp'].includes(type)) {
+        image = 'data:' + type + ';base64,' + Buffer.from(await r.arrayBuffer()).toString('base64');
+      } else {
+        const j = await r.json().catch(() => ({}));
+        const data = j.result?.image || j.image;
+        if (!r.ok || !data) throw new Error('Cloudflare HTTP ' + r.status + ' code ' + j.errors?.[0]?.code);
+        const mime = data.startsWith('/9j/') ? 'image/jpeg' : data.startsWith('UklGR') ? 'image/webp' : 'image/png';
+        image = 'data:' + mime + ';base64,' + data;
+      }
+      return { status: 200, json: { image, left: quota(ip).left } };
     } catch (e) { await refund(); console.error('[ai] lỗi', e.message); return { status: 502, json: { error: 'Không kết nối được AI, bạn thử lại sau.' } }; }
   }
 
