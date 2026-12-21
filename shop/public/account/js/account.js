@@ -33,6 +33,7 @@
       if (!c.googleClientId) { holder.style.display = 'none'; return; }
       var s = document.createElement('script');
       s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.defer = true;
+      s.onerror = function () { holder.textContent = 'Không tải được đăng nhập Google. Bạn vẫn có thể dùng email và mật khẩu.'; };
       s.onload = function () {
         google.accounts.id.initialize({
           client_id: c.googleClientId,
