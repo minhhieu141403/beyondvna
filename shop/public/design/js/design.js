@@ -531,10 +531,16 @@
     $('cl').appendChild(d); $('cl').scrollTop = $('cl').scrollHeight;
     return d;
   }
+  function typingBubble() {
+    var d = document.createElement('div'); d.className = 'cm bot typing'; d.setAttribute('aria-label', 'Đang suy nghĩ');
+    d.innerHTML = '<span></span><span></span><span></span>';
+    $('cl').appendChild(d); $('cl').scrollTop = $('cl').scrollHeight;
+    return d;
+  }
   function send(text) {
     text = (text || $('cin').value).trim(); if (!text) return;
     $('cin').value = ''; bubble('me', text); msgs.push({ role: 'user', content: text });
-    var wait = bubble('bot', 'Đang suy nghĩ…'); $('csend').disabled = true;
+    var wait = typingBubble(); $('csend').disabled = true;
     fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ messages: msgs.slice(-10), context: ctx() }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || 'Trợ lý đang bận'); return d; }); })
       .then(function (d) { wait.remove(); msgs.push({ role: 'assistant', content: d.reply }); bubble('bot', d.reply); })
