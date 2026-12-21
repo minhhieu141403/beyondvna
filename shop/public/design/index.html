@@ -80,12 +80,31 @@
   </div>
 </div>
 
-<button class="cbtn" id="chatBtn" aria-label="Mở trợ lý thiết kế AI" hidden>Trợ lý AI</button>
+<button class="cbtn" id="chatBtn" aria-label="Mở trợ lý thiết kế AI" hidden>
+  <svg class="cbtn-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg>
+  <span>Trợ lý AI</span>
+</button>
 <section class="chat" id="chat" hidden aria-label="Trợ lý thiết kế AI">
-  <div class="ch"><b>Trợ lý thiết kế</b><button id="chatX" aria-label="Đóng">×</button></div>
+  <div class="ch">
+    <div class="ch-info">
+      <div class="ch-av" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+      </div>
+      <div>
+        <b>Trợ lý thiết kế</b>
+        <span class="ch-sub"><i class="ch-dot" aria-hidden="true"></i>BEYOND AI · Sẵn sàng</span>
+      </div>
+    </div>
+    <button id="chatX" aria-label="Đóng">×</button>
+  </div>
   <div class="cl" id="cl"></div>
   <div class="cq" id="cq"></div>
-  <div class="ci2"><input type="text" id="cin" maxlength="500" placeholder="Hỏi về bố cục, font…" aria-label="Tin nhắn"><button class="btn sm" id="csend">Gửi</button></div>
+  <div class="ci2">
+    <input type="text" id="cin" maxlength="500" placeholder="Hỏi về bố cục, font chữ…" aria-label="Tin nhắn">
+    <button class="csend" id="csend" type="button" aria-label="Gửi tin nhắn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+    </button>
+  </div>
 </section>
 
 <div class="mo" id="mo" hidden>

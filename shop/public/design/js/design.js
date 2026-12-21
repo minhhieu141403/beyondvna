@@ -531,10 +531,16 @@
     $('cl').appendChild(d); $('cl').scrollTop = $('cl').scrollHeight;
     return d;
   }
+  function typingBubble() {
+    var d = document.createElement('div'); d.className = 'cm bot typing'; d.setAttribute('aria-label', 'Đang suy nghĩ');
+    d.innerHTML = '<span></span><span></span><span></span>';
+    $('cl').appendChild(d); $('cl').scrollTop = $('cl').scrollHeight;
+    return d;
+  }
   function send(text) {
     text = (text || $('cin').value).trim(); if (!text) return;
     $('cin').value = ''; bubble('me', text); msgs.push({ role: 'user', content: text });
-    var wait = bubble('bot', 'Đang suy nghĩ…'); $('csend').disabled = true;
+    var wait = typingBubble(); $('csend').disabled = true;
     fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ messages: msgs.slice(-10), context: ctx() }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || 'Trợ lý đang bận'); return d; }); })
       .then(function (d) { wait.remove(); msgs.push({ role: 'assistant', content: d.reply }); bubble('bot', d.reply); })
@@ -788,7 +794,7 @@
       '<canvas id="laPv" width="440" height="440" class="lapv"></canvas><p class="lab cvt" id="laInfo"></p>' +
       '<div class="lamode"><label><input type="radio" name="lamode" value="convert" checked> Chuyển ảnh thành tranh nét</label>' +
       '<label><input type="radio" name="lamode" value="keep"> Ảnh của tôi đã là tranh nét (chỉ xoá phông)</label></div>' +
-      '<div class="laai" id="laAiBox" hidden><button type="button" class="btn o sm" id="laAi">Làm nét bằng AI</button><span class="lab" id="laAiLeft"></span></div>' +
+      '<div class="laai" id="laAiBox" hidden><span class="lab">Bấm làm nét để gửi ảnh đến Cloudflare xử lý.</span><button type="button" class="btn o sm" id="laAi">Làm nét bằng AI</button><span class="lab" id="laAiLeft"></span></div>' +
       '<div class="lbt"><button type="button" class="btn o sm" id="laAgain">Chọn ảnh khác</button> <button type="button" class="btn sm" id="laGo">Thêm vào ví</button></div></div>';
     document.body.appendChild(mo);
     var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true; fi.id = 'laFile'; document.body.appendChild(fi);

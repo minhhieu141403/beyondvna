@@ -46,9 +46,19 @@ router.post('/google', limit(20, 15 * 60e3), async (req, res) => {
     const t = await new OAuth2Client(cid).verifyIdToken({ idToken: String((req.body || {}).credential || ''), audience: cid });
     p = t.getPayload();
   } catch (e) { return res.status(401).json({ error: 'Đăng nhập Google không hợp lệ' }); }
-  if (!p || !p.email || !p.email_verified) return res.status(401).json({ error: 'Email Google chưa được xác minh' });
+  if (!p || !p.sub || !p.email || p.email_verified !== true) return res.status(401).json({ error: 'Email Google chưa được xác minh' });
   const email = p.email.toLowerCase();
-  let u = db.prepare('SELECT * FROM users WHERE google_id = ? OR email = ?').get(p.sub, email);
+  // Google sub là định danh ổn định. Không liên kết lại theo email đã đổi chủ.
+  let u = db.prepare('SELECT * FROM users WHERE google_id = ?').get(p.sub);
+  if (!u) {
+    u = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+    if (u && (u.google_id || (!email.endsWith('@gmail.com') && !p.hd))) {
+      return res.status(409).json({ error: 'Không thể tự liên kết email này. Hãy dùng cách đăng nhập ban đầu.' });
+    }
+  }
+  if (u && u.role !== 'customer') {
+    return res.status(403).json({ error: 'Đăng nhập Google chỉ dành cho khách hàng.' });
+  }
   if (u) {
     if (!u.google_id) db.prepare('UPDATE users SET google_id = ? WHERE id = ?').run(p.sub, u.id);
   } else {
