@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tự thiết kế – BEYOND</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500&family=Work+Sans:ital,wght@0,300;0,400;1,300;1,400&family=Cinzel:wght@500&family=Pinyon+Script&family=Montserrat:wght@500&family=Dancing+Script:wght@500&family=Italiana&display=swap">
+<link rel="stylesheet" href="/common/css/base.css">
+<link rel="stylesheet" href="css/design.css">
+</head>
+<body>
+<header id="hd">
+  <a class="logo" href="/">BEYOND</a>
+  <nav><a href="/#san-pham">Cửa hàng</a><a href="/design/">Tự thiết kế</a><a href="/#gioi-thieu">Giới thiệu</a></nav>
+  <div class="hr"><a href="/account/" aria-label="Tài khoản"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a></div>
+</header>
+
+<!-- BƯỚC 1: chọn sản phẩm (mỗi sản phẩm có layout thiết kế riêng) -->
+<main id="pick" class="pk">
+  <div class="pkh"><a href="/">‹ Quay lại</a><span>Bước 1</span></div>
+  <h1>Bạn muốn khắc tên lên gì?</h1>
+  <div class="pkc" id="pkc"></div>
+  <div class="pkg" id="pkg"><p class="lab">Đang tải sản phẩm…</p></div>
+  <p class="pkf">Beyond — Cá nhân hóa miễn phí · Khắc laser tinh xảo · Thiết kế tại Việt Nam</p>
+</main>
+
+<!-- BƯỚC 2: thiết kế -->
+<div id="studio" hidden>
+  <div class="rb" id="rb" role="toolbar" aria-label="Thanh công cụ thiết kế">
+    <div class="rg">
+      <div class="rr"><button class="chg" id="chg">‹ Đổi sản phẩm</button><b id="pname"></b></div>
+      <span class="rl">Bước 2 · Sản phẩm</span>
+    </div>
+    <div class="rg">
+      <div class="rr"><div class="sws" id="cols" aria-label="Màu da"></div></div>
+      <span class="rl">Màu da</span>
+    </div>
+    <div class="rg">
+      <div class="rr">
+        <button class="tbn" id="tText" title="Thêm chữ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M12 6v13M9 19h6"/></svg><span>Chữ</span></button>
+        <div class="pop"><button class="tbn" id="tSym" title="Ký hiệu" aria-expanded="false"><span class="sy">♥</span><span>Ký hiệu</span></button><div class="pp" id="sym" hidden></div></div>
+      </div>
+      <span class="rl">Chèn</span>
+    </div>
+    <div class="rg">
+      <div class="rr">
+        <select id="fnt" class="w170" data-need="text" aria-label="Phông chữ"></select>
+        <button class="sb" id="szm" data-need="text" title="Giảm cỡ chữ" aria-label="Giảm cỡ chữ">−</button>
+        <input type="number" id="fsz" list="szl" class="w56" min="4" max="300" data-need="text" aria-label="Cỡ chữ (pt)">
+        <datalist id="szl"></datalist>
+        <button class="sb" id="szp" data-need="text" title="Tăng cỡ chữ" aria-label="Tăng cỡ chữ">+</button>
+      </div>
+      <span class="rl">Phông chữ và cỡ chữ</span>
+    </div>
+    <div class="rg">
+      <div class="rr">
+        <button class="sb" id="pdel" data-need="any" title="Xóa đối tượng đang chọn (Delete)">🗑</button>
+        <button class="sb" id="undo" title="Hoàn tác (Ctrl+Z)">↶</button>
+        <button class="sb" id="redo" title="Làm lại (Ctrl+Y)">↷</button>
+        <button class="sb" id="clear" title="Xóa hết">Xóa hết</button>
+      </div>
+      <span class="rl">Chỉnh sửa</span>
+    </div>
+  </div>
+
+  <div class="wk">
+    <main class="dm">
+      <div class="stage" id="stage"><canvas id="c"></canvas></div>
+      <p class="lab" id="info"></p>
+    </main>
+    <aside class="dr" aria-label="Thông tin và đặt hàng">
+      <h2>Đơn hàng</h2>
+      <div class="lab" id="price"></div>
+      <button class="btn" id="order" style="width:100%;text-align:center;margin:12px 0 10px">Đặt hàng thiết kế này</button>
+      <button class="btn o" id="dlpdf" style="width:100%;text-align:center">Tải PDF</button>
+      <h2>Kiểm tra thiết kế</h2>
+      <ul class="chk" id="chk"></ul>
+      <p class="lab hint">Bấm Chữ, gõ nội dung ngay trên khung. Kéo để đặt vị trí, bấm đúp để sửa.</p>
+    </aside>
+  </div>
+</div>
+
+<button class="cbtn" id="chatBtn" aria-label="Mở trợ lý thiết kế AI" hidden>Trợ lý AI</button>
+<section class="chat" id="chat" hidden aria-label="Trợ lý thiết kế AI">
+  <div class="ch"><b>Trợ lý thiết kế</b><button id="chatX" aria-label="Đóng">×</button></div>
+  <div class="cl" id="cl"></div>
+  <div class="cq" id="cq"></div>
+  <div class="ci2"><input type="text" id="cin" maxlength="500" placeholder="Hỏi về bố cục, font…" aria-label="Tin nhắn"><button class="btn sm" id="csend">Gửi</button></div>
+</section>
+
+<div class="mo" id="mo" hidden>
+  <div class="mb" role="dialog" aria-modal="true" aria-label="Đặt hàng thiết kế">
+    <button class="mx" id="mx" aria-label="Đóng">×</button>
+    <div id="mform">
+      <h2>Đặt hàng thiết kế</h2>
+      <p class="lab" id="msum"></p>
+      <p class="lab" id="mlogin"></p>
+      <label>Họ và tên *<input type="text" id="oname" autocomplete="name"></label>
+      <label>Số điện thoại *<input type="text" id="ophone" autocomplete="tel"></label>
+      <label>Email<input type="text" id="omail" autocomplete="email"></label>
+      <label>Địa chỉ nhận hàng *<input type="text" id="oaddr" autocomplete="street-address"></label>
+      <label>Số lượng<input type="number" id="oqty" min="1" max="99" value="1"></label>
+      <label>Ghi chú cho shop<textarea id="onote" rows="2" maxlength="500"></textarea></label>
+      <p class="lab" id="mtot"></p>
+      <button class="btn" id="ogo" style="width:100%;text-align:center">Gửi thiết kế cho shop</button>
+      <p class="err" id="oerr"></p>
+    </div>
+    <div id="mdone" hidden></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="js/design.js"></script>
+</body>
+</html>
+
+
+<div class="img-tool-panel">
+  <label class="img-upload-btn" for="uploadImgInput">
+    + Tải ảnh / Line Art
+  </label>
+  <input type="file" id="uploadImgInput" accept="image/*" hidden />
+
+  <div class="img-preview-box" id="imgPreviewBox">
+    <canvas id="imgProcessCanvas"></canvas>
+  </div>
+
+  <div id="imgControls" style="display:none;">
+    <div class="img-mode-group">
+      <button type="button" class="img-mode-btn active" data-mode="lineart">
+        Chuyển Line Art
+      </button>
+      <button type="button" class="img-mode-btn" data-mode="remove_bg">
+        Xóa phông (đã có nét)
+      </button>
+    </div>
+
+    <div class="img-slider-row">
+      <span id="thresholdLabel">Độ nét:</span>
+      <input type="range" id="imgThreshold" min="10" max="245" value="128" />
+    </div>
+
+    <button type="button" class="img-add-demo-btn" id="btnAddImgToDemo">
+      Thêm vào bản thiết kế
+    </button>
+  </div>
+</div>

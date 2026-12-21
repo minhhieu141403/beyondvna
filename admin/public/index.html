@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>BEYOND – Quản trị</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,400&display=swap">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<div id="login" class="lg" hidden>
+  <div class="lc">
+    <div class="brand">BEYOND</div>
+    <h1>Đăng nhập quản trị</h1>
+    <label>Email<input type="text" id="le" autocomplete="email"></label>
+    <label>Mật khẩu<input type="password" id="lp" autocomplete="current-password"></label>
+    <button class="btn" id="lgo">Đăng nhập</button>
+    <p class="err" id="er"></p>
+  </div>
+</div>
+
+<div id="app" class="app" hidden>
+  <aside class="sb">
+    <div class="brand">BEYOND<small>Quản trị</small></div>
+    <nav id="nav" aria-label="Menu quản trị"></nav>
+    <div class="sbf"><div id="who"></div><button class="btn ghost" id="logout">Đăng xuất</button></div>
+  </aside>
+  <div class="mn">
+    <header class="top"><h1 id="title"></h1><a id="shoplink" class="btn ghost" href="#" target="_blank" rel="noopener">Xem cửa hàng ↗</a></header>
+    <main id="view"></main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<!-- Mỗi chức năng một file -->
+<script src="js/core.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/products.js"></script>
+<script src="js/orders.js"></script>
+<script src="js/designs.js"></script>
+<script src="js/users.js"></script>
+<script src="js/addresses.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

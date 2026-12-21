@@ -1,0 +1,22 @@
+{
+  "name": "beyond-shop",
+  "version": "2.0.0",
+  "description": "BEYOND: cửa hàng (cổng 3000) + trang quản trị (cổng 3001), Node.js + Express + SQLite",
+  "main": "start.js",
+  "scripts": {
+    "start": "node start.js",
+    "shop": "node shop/server.js",
+    "admin": "node admin/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "better-sqlite3": "latest",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "google-auth-library": "^9.14.0",
+    "multer": "^1.4.5-lts.1"
+  }
+}

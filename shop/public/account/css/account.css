@@ -1,0 +1,17 @@
+/* Trang tài khoản */
+.acc-grid{display:grid;grid-template-columns:1fr 1fr;gap:5vw;margin-top:30px}
+.box{background:var(--card);border-radius:12px;padding:28px}
+.box h2{font-size:28px;margin-bottom:14px}
+.box label{display:block;font-size:14px;color:var(--mut);margin:0 0 14px}
+.box input{width:100%;padding:13px 16px;border:1px solid var(--mut);background:var(--bg);color:var(--ink);border-radius:8px;font:inherit;margin-top:6px}
+.tabs{display:flex;gap:10px;margin-bottom:18px}
+.err{color:#b3261e;font-size:14px;min-height:20px}
+.sep{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13px;margin:18px 0}
+.sep::before,.sep::after{content:"";flex:1;border-top:1px solid var(--mut);opacity:.4}
+.pill{display:inline-block;font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid var(--mut);color:var(--mut);margin:2px 4px 2px 0}
+.pill.on{background:var(--g);color:var(--onG);border-color:var(--g)}
+.pill.x{border-color:#b3261e;color:#b3261e}
+.oc{background:var(--card);border-radius:10px;padding:18px;margin-bottom:14px;font-size:15px;line-height:1.7;display:flex;gap:16px}
+.oc img{width:90px;height:90px;object-fit:cover;border-radius:8px;flex:none;background:var(--bg)}
+.oc a{text-decoration:underline}
+@media (max-width:860px){.acc-grid{grid-template-columns:1fr}}

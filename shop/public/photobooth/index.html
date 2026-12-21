@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thiết kế khung ảnh Photo Booth – BEYOND</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500&family=Work+Sans:ital,wght@0,300;0,400;1,300;1,400&family=Cinzel:wght@500&family=Pinyon+Script&family=Montserrat:wght@500&family=Dancing+Script:wght@500&family=Italiana&family=Pacifico&family=Lobster&family=Baloo+2:wght@500&family=Oswald:wght@500&family=Great+Vibes&display=swap">
+<link rel="stylesheet" href="/common/css/base.css">
+<link rel="stylesheet" href="/design/css/design.css">
+<link rel="stylesheet" href="css/photobooth.css">
+</head>
+<body>
+<header id="hd">
+  <a class="logo" href="/">BEYOND</a>
+  <nav><a href="/#san-pham">Cửa hàng</a><a href="/design/">Tự thiết kế</a><a href="/#gioi-thieu">Giới thiệu</a></nav>
+  <div class="hr"><a href="/account/" aria-label="Tài khoản"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a></div>
+</header>
+
+<div class="rb" id="rb" role="toolbar" aria-label="Thanh công cụ thiết kế">
+  <div class="rg">
+    <div class="rr"><a class="chg" id="chg" href="/design/">‹ Chọn sản phẩm</a></div>
+    <span class="rl">Khung ảnh Photo Booth</span>
+  </div>
+  <div class="rg">
+    <div class="rr"><button class="opt" id="sf" aria-pressed="true">Mặt trước</button><button class="opt" id="sb" aria-pressed="false">Mặt sau</button></div>
+    <span class="rl">Đang thiết kế mặt</span>
+  </div>
+  <div class="rg">
+    <div class="rr"><input type="color" id="bgc" class="ci3" aria-label="Màu nền"><div class="sws" id="bgs" aria-label="Màu nền gợi ý"></div></div>
+    <span class="rl">Màu nền</span>
+  </div>
+  <div class="rg">
+    <div class="rr">
+      <button class="tbn" id="tText" title="Thêm chữ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M12 6v13M9 19h6"/></svg><span>Chữ</span></button>
+      <div class="pop"><button class="tbn" id="tStk" title="Sticker" aria-expanded="false"><span class="sy">★</span><span>Sticker</span></button><div class="pp stk" id="stk" hidden></div></div>
+      <label class="tbn" for="tImg" title="Chèn ảnh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01"/></svg><span>Ảnh</span></label><input type="file" id="tImg" accept="image/*" hidden>
+    </div>
+    <span class="rl">Chèn</span>
+  </div>
+  <div class="rg">
+    <div class="rr">
+      <select id="fnt" class="w170" data-need="text" aria-label="Phông chữ"></select>
+      <button class="sb" id="szm" data-need="text" title="Giảm cỡ chữ" aria-label="Giảm cỡ chữ">−</button>
+      <input type="number" id="fsz" list="szl" class="w56" min="4" max="300" data-need="text" aria-label="Cỡ chữ (pt)">
+      <datalist id="szl"></datalist>
+      <button class="sb" id="szp" data-need="text" title="Tăng cỡ chữ" aria-label="Tăng cỡ chữ">+</button>
+    </div>
+    <span class="rl">Phông chữ và cỡ chữ</span>
+  </div>
+  <div class="rg">
+    <div class="rr">
+      <label class="mi2">Màu<input type="color" id="pcol" class="ci3" data-need="any" aria-label="Màu chữ hoặc màu sticker"></label>
+      <label class="mi2">Màu viền<input type="color" id="ocol" class="ci3" data-need="text" aria-label="Màu viền chữ"></label>
+      <label class="mi2">Viền (mm)<select id="ow" data-need="text" aria-label="Độ dày viền chữ"><option>0</option><option>0.5</option><option>1</option><option>1.5</option><option>2</option><option>3</option></select></label>
+    </div>
+    <span class="rl">Màu sắc</span>
+  </div>
+  <div class="rg">
+    <div class="rr">
+      <button class="sb" id="pdup" data-need="any" title="Nhân đôi">⧉</button>
+      <button class="sb" id="pfr" data-need="any" title="Đưa lên trên">↑</button>
+      <button class="sb" id="pbk" data-need="any" title="Đưa xuống dưới">↓</button>
+      <button class="sb" id="pdel" data-need="any" title="Xóa (Delete)">🗑</button>
+      <button class="sb" id="undo" title="Hoàn tác (Ctrl+Z)">↶</button>
+      <button class="sb" id="redo" title="Làm lại (Ctrl+Y)">↷</button>
+    </div>
+    <span class="rl">Chỉnh sửa</span>
+  </div>
+</div>
+
+<div class="wk">
+  <main class="dm">
+    <div class="stage" id="stage"><canvas id="c"></canvas></div>
+    <p class="lab" id="info">Đang tải…</p>
+  </main>
+  <aside class="dr" aria-label="Thông tin và đặt hàng">
+    <h2>Đơn hàng</h2>
+    <div class="lab" id="price"></div>
+    <button class="btn" id="order" style="width:100%;text-align:center;margin:12px 0 10px">Đặt hàng thiết kế này</button>
+    <button class="btn o" id="dlpdf" style="width:100%;text-align:center">Tải PDF (2 mặt)</button>
+    <h2>Kiểm tra thiết kế</h2>
+    <ul class="chk" id="chk"></ul>
+    <p class="lab hint">Ô xám ở mặt trước là vùng trong suốt để lộ ảnh, phần thiết kế nằm dưới ô này sẽ bị cắt bỏ. Mặt sau thiết kế tự do. Đơn đặt gồm cả hai mặt.</p>
+  </aside>
+</div>
+
+<div class="mo" id="mo" hidden>
+  <div class="mb" role="dialog" aria-modal="true" aria-label="Đặt hàng Photo Booth">
+    <button class="mx" id="mx" aria-label="Đóng">×</button>
+    <div id="mform">
+      <h2>Đặt hàng Photo Booth</h2>
+      <p class="lab" id="msum"></p>
+      <p class="lab" id="mlogin"></p>
+      <label>Họ và tên *<input type="text" id="oname" autocomplete="name"></label>
+      <label>Số điện thoại *<input type="text" id="ophone" autocomplete="tel"></label>
+      <label>Email<input type="text" id="omail" autocomplete="email"></label>
+      <label>Địa chỉ nhận hàng *<input type="text" id="oaddr" autocomplete="street-address"></label>
+      <label>Số lượng<input type="number" id="oqty" min="1" max="99" value="1"></label>
+      <label>Ghi chú cho shop<textarea id="onote" rows="2" maxlength="500"></textarea></label>
+      <p class="lab" id="mtot"></p>
+      <button class="btn" id="ogo" style="width:100%;text-align:center">Gửi thiết kế cho shop</button>
+      <p class="err" id="oerr"></p>
+    </div>
+    <div id="mdone" hidden></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="js/photobooth.js"></script>
+</body>
+</html>

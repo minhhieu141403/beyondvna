@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BEYOND – Quà tặng da khắc tên</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500&family=Work+Sans:ital,wght@0,300;0,400;1,300;1,400&family=Cinzel:wght@500&family=Pinyon+Script&family=Montserrat:wght@500&family=Dancing+Script:wght@500&family=Italiana&display=swap">
+<link rel="stylesheet" href="/common/css/base.css">
+</head>
+<body>
+<div class="bar">Khắc tên miễn phí cho mọi đơn hàng. Nhập mã <b>BEYOND5</b> giảm 5% đơn đầu tiên.</div>
+<header>
+  <a class="logo" href="#trang-chu">BEYOND</a>
+  <nav><a href="#san-pham">Cửa hàng</a><a href="/design/">Tự thiết kế</a><a href="#khac-ten">Khắc tên</a><a href="#gioi-thieu">Giới thiệu</a></nav>
+  <div class="hr"><span></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><a href="/account/" aria-label="Tài khoản"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a><button class="cartbtn" id="openCart" aria-label="Mở giỏ hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><b id="cnt">0</b></button></div>
+</header>
+
+<main id="v-home"><div class="hero" id="top"></div>
+<div class="strip"><div id="mq"></div></div>
+
+<section id="shop">
+  <div class="sh"><p class="eb">BÁN CHẠY NHẤT</p><h2>Được yêu thích nhất.</h2></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section style="background:var(--g);color:var(--onG)">
+  <div class="sh"><p class="eb" style="color:#e0a050">DUYỆT THEO DANH MỤC</p><h2 style="color:#e0a050">Bạn đang tìm gì?</h2></div>
+  <div class="cat">
+    <a href="#danh-muc-wallets"><span class="ci"></span>Ví &amp; thẻ</a>
+    <a href="#danh-muc-keychains"><span class="ci"></span>Móc khóa</a>
+    <a href="#danh-muc-travel"><span class="ci"></span>Du lịch</a>
+    <a href="#danh-muc-frames"><span class="ci"></span>Khung ảnh</a>
+  </div>
+</section>
+
+<section class="pers" id="khac-ten">
+  <div>
+    <h2>Tên bạn,<br>khắc miễn phí.</h2>
+    <p>Nhập tên bên dưới để xem trước. Khắc laser tinh xảo đến từng chi tiết</p>
+    <input type="text" id="demoIn" maxlength="14" value="beyond" placeholder="Nhập tên, tối đa 14 ký tự" aria-label="Nhập tên để xem trước">
+    <div class="fonts" id="demoFonts" role="group" aria-label="Kiểu chữ">
+      <button aria-pressed="true" data-f="'Cinzel',serif" data-s="normal" style="font-family:'Cinzel',serif">Cinzel</button>
+      <button aria-pressed="false" data-f="'Pinyon Script',cursive" data-s="normal" style="font-family:'Pinyon Script',cursive;font-size:19px">Pinyon Script</button>
+      <button aria-pressed="false" data-f="'Montserrat',sans-serif" data-s="normal" style="font-family:'Montserrat',sans-serif">Montserrat</button>
+      <button aria-pressed="false" data-f="'Dancing Script',cursive" data-s="normal" style="font-family:'Dancing Script',cursive;font-size:18px">Dancing Script</button>
+      <button aria-pressed="false" data-f="'Italiana',serif" data-s="normal" style="font-family:'Italiana',serif;font-size:17px">Italiana</button>
+    </div>
+  </div>
+  <div class="demo"><span class="serif" id="demoOut" style="font-family:'Cinzel',serif;font-style:normal">beyond</span></div>
+</section>
+
+<section id="ve-chung-toi">
+  <div class="sh"><h2>“Món quà có tên bạn trên đó sẽ trở thành duy nhất.”</h2></div>
+  <div class="vals">
+    <div><h3>Làm bằng sự cẩn thận</h3><p>Mỗi sản phẩm được hoàn thiện thủ công. Không dây chuyền, không làm tắt.</p></div>
+    <div><h3>Luôn mang dấu ấn riêng</h3><p>Khắc tên là mặc định, không phải dịch vụ bán thêm. Có trong mọi đơn hàng.</p></div>
+    <div><h3>Bền theo năm tháng</h3><p>Da PU chất lượng với độ hoàn hiện cao.</p></div>
+  </div>
+</section>
+
+</main>
+<main id="v-list" hidden><section class="wrap"><h1 class="pt" id="lt">Sản phẩm</h1><div class="lw"><aside class="fl"><div style="font-size:20px;margin-bottom:18px;letter-spacing:1px">BỘ LỌC</div><b>Danh mục</b><div id="lcat"></div><b style="margin-top:26px">Giá (₫)</b><div class="pr"><input id="pmin" type="number" min="0" placeholder="Từ" aria-label="Giá từ"><span>đến</span><input id="pmax" type="number" min="0" placeholder="Đến" aria-label="Giá đến"></div></aside><div><div class="tb"><span id="lc"></span><select id="ps" aria-label="Sắp xếp"><option value="new">Sắp xếp</option><option value="lo">Giá tăng dần</option><option value="hi">Giá giảm dần</option></select></div><div class="g3" id="lg"></div></div></div></section></main>
+<main id="v-prod" hidden><section class="wrap"><div class="pd" id="pd"></div><h2 class="ymt" id="ymt" hidden>Có thể bạn cũng thích…</h2><div class="ym" id="ym"></div></section></main>
+<main id="v-checkout" hidden><section class="wrap"><h1 class="pt">Thanh toán</h1><div id="ck"></div></section></main>
+<main id="v-about" hidden><section class="ab"><p class="ey">CÂU CHUYỆN CỦA CHÚNG TÔI</p><h1>Món quà chu đáo,<br>lại mang dấu ấn riêng.</h1><hr><p>BEYOND bắt đầu từ một ý tưởng nhỏ, sinh ra từ tình yêu dành cho những món quà chu đáo. Từ một chiếc bàn làm việc giản tạo ra những sản phẩm mang theo sự ấm áp và gắn kết.</p><p>Mỗi thiết kế đều được làm bằng sự chăm chút, dù do chính tay chúng tôi làm hay cùng những người thợ đáng tin cậy, tất cả cùng chung một mục đích: để việc tặng quà lại mang dấu ấn cá nhân.</p><hr><h2>Làm bằng sự cẩn thận,<br>từ tay chúng tôi đến tay bạn.</h2></section></main>
+<footer>
+  <div><div class="logo" style="color:var(--onG)">BEYOND</div><p style="opacity:.7;max-width:34ch">Quà tặng da cá nhân hóa, làm từ tay chúng tôi đến tay bạn.</p><div class="soc"><a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 00-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8.500c0-.3.2-.5.5-.5z"/></svg></a><a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.800"/><circle cx="16.800" cy="7.200" r=".6"/></svg></a><a href="https://www.threads.com/" target="_blank" rel="noopener" aria-label="Threads"><svg viewBox="0 0 24 24"><path d="M17 9.500C16 6 13 5 11 5 8 5 6 7.500 6 12s2 7 6 7c3 0 5-1.800 5-4s-2-3.500-5-3.500-3 1-3 2 1 1.800 2.500 1.800c2 0 3-1.500 3-4.500"/></svg></a></div></div>
+  <div><h4>Khám phá</h4><a href="#san-pham">Cửa hàng</a><a href="#khac-ten">Hướng dẫn khắc tên</a><a href="#gioi-thieu">Về chúng tôi</a></div>
+  <div><h4>Hỗ trợ</h4><a href="#top">Liên hệ</a><a href="#top">Vận chuyển &amp; đổi trả</a><a href="#top">Chính sách</a></div>
+  <div class="c">© 2026 BEYOND.</div>
+</footer>
+
+<div class="ov" id="pov"><div class="m" role="dialog" aria-modal="true" aria-label="Chi tiết sản phẩm">
+  <button class="x" id="px" aria-label="Đóng">×</button>
+  <div class="l"><div class="item" id="pitem"></div></div>
+  <div class="r">
+    <h2 id="pname"></h2><div class="price" id="pprice" style="font-size:18px"></div>
+    <div><div class="lab">Màu: <span id="pcol"></span></div><div class="sws" id="psw" style="margin-top:8px"></div></div>
+    <div><div class="lab">Khắc tên (miễn phí)</div>
+      <input type="text" id="pen" maxlength="14" placeholder="Để trống nếu không khắc" aria-label="Nội dung khắc" style="margin-top:6px">
+      <div class="fonts" id="pfonts"><button class="opt" aria-pressed="true" data-m="laser">Khắc laser (14 ký tự)</button><button class="opt" aria-pressed="false" data-m="stamp">Dập nhũ (6 ký tự)</button></div></div>
+    <div class="row"><div class="qty"><button id="qm" aria-label="Giảm">−</button><span id="qn">1</span><button id="qp" aria-label="Tăng">+</button></div>
+    <button class="btn" id="add" style="flex:1;text-align:center">Thêm vào giỏ</button></div>
+    <p class="lab" id="pdesc"></p>
+  </div>
+</div></div>
+
+<div class="ov" id="cov"><div class="drawer" role="dialog" aria-modal="true" aria-label="Giỏ hàng">
+  <div class="row" style="justify-content:space-between"><h2 style="font-size:32px">Giỏ hàng</h2><button class="x" style="position:static" id="cx" aria-label="Đóng">×</button></div>
+  <div class="lines" id="lines"></div>
+  <div class="tot"><span>Tạm tính</span><b id="sum">0 ₫</b></div>
+  <button class="btn" id="co" style="text-align:center">Thanh toán</button>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

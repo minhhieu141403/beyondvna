@@ -1,0 +1,352 @@
+[
+ {
+  "id": "vi-magsafe",
+  "name": "Ví MagSafe",
+  "price": 289000,
+  "category": "wallets",
+  "shape": "wallet",
+  "featured": true,
+  "order": 1,
+  "colors": [
+   {
+    "name": "Xanh rêu",
+    "hex": "#2c4a2a"
+   },
+   {
+    "name": "Nâu bò",
+    "hex": "#9a5a2c"
+   },
+   {
+    "name": "Đen",
+    "hex": "#1c1c1c"
+   },
+   {
+    "name": "Xanh navy",
+    "hex": "#2f4a78"
+   },
+   {
+    "name": "Đỏ gạch",
+    "hex": "#a8514a"
+   },
+   {
+    "name": "Xám bạc",
+    "hex": "#c3c7cb"
+   },
+   {
+    "name": "Hồng phấn",
+    "hex": "#f2c3c3"
+   }
+  ],
+  "description": "Ví mỏng, tối giản, gắn lưng điện thoại bằng nam châm. Vẫn giữ những thứ cần thiết luôn trong tầm tay.\n- Tương thích MagSafe, dễ gắn và gỡ\n- Thiết kế siêu mỏng\n- Nhẹ, tiện dùng hằng ngày",
+  "specs": "Chất liệu: da bò\nKích thước: 10 x 7 cm\nSức chứa: 2 đến 3 thẻ"
+ },
+ {
+  "id": "vi-dung-the",
+  "name": "Ví đựng thẻ da",
+  "price": 299000,
+  "category": "wallets",
+  "shape": "card",
+  "featured": true,
+  "order": 2,
+  "colors": [
+   {
+    "name": "Đỏ đô",
+    "hex": "#8a2a22"
+   },
+   {
+    "name": "Nâu",
+    "hex": "#a0522d"
+   },
+   {
+    "name": "Hồng nhạt",
+    "hex": "#e8c9d2"
+   },
+   {
+    "name": "Kem",
+    "hex": "#e8dcb5"
+   },
+   {
+    "name": "Cam",
+    "hex": "#e8943a"
+   },
+   {
+    "name": "Xanh lá nhạt",
+    "hex": "#7a8f72"
+   },
+   {
+    "name": "Xanh da trời",
+    "hex": "#9fbce8"
+   },
+   {
+    "name": "Đen",
+    "hex": "#1c1c1c"
+   }
+  ],
+  "description": "Ví đựng thẻ phẳng nhiều ngăn, da vân nổi càng dùng càng đẹp.\n- Nhiều ngăn thẻ\n- Mỏng, gọn trong túi\n- Khắc tên miễn phí",
+  "specs": "Chất liệu: da bò vân nổi\nKích thước: 10 x 7 cm\nSức chứa: 6 thẻ"
+ },
+ {
+  "id": "vi-magsafe-gap",
+  "name": "Ví MagSafe gập",
+  "price": 549000,
+  "category": "wallets",
+  "shape": "wallet",
+  "featured": true,
+  "order": 3,
+  "colors": [
+   {
+    "name": "Xanh navy",
+    "hex": "#2f4a78"
+   },
+   {
+    "name": "Đen",
+    "hex": "#1c1c1c"
+   },
+   {
+    "name": "Nâu bò",
+    "hex": "#9a5a2c"
+   },
+   {
+    "name": "Xám",
+    "hex": "#8a8a8a"
+   },
+   {
+    "name": "Cam",
+    "hex": "#e8943a"
+   },
+   {
+    "name": "Hồng phấn",
+    "hex": "#f2c3c3"
+   },
+   {
+    "name": "Tím nhạt",
+    "hex": "#a39bdc"
+   }
+  ],
+  "description": "Ví gập có nam châm, thêm ngăn lộ thẻ để lấy nhanh.\n- Gắn MagSafe chắc chắn\n- Ngăn lộ thẻ tiện lợi",
+  "specs": "Chất liệu: da bò\nSức chứa: 3 đến 4 thẻ"
+ },
+ {
+  "id": "vi-khoa-keo",
+  "name": "Ví thẻ có khóa kéo",
+  "price": 469000,
+  "category": "wallets",
+  "shape": "zip",
+  "featured": true,
+  "order": 4,
+  "colors": [
+   {
+    "name": "Xám nâu",
+    "hex": "#7e7660"
+   },
+   {
+    "name": "Đen",
+    "hex": "#1c1c1c"
+   },
+   {
+    "name": "Hồng phấn",
+    "hex": "#f2c3c3"
+   },
+   {
+    "name": "Tím nhạt",
+    "hex": "#a39bdc"
+   },
+   {
+    "name": "Hồng đậm",
+    "hex": "#e052a8"
+   },
+   {
+    "name": "Nâu sẫm",
+    "hex": "#4a3438"
+   },
+   {
+    "name": "Nâu",
+    "hex": "#6e4122"
+   },
+   {
+    "name": "Đỏ đô",
+    "hex": "#8a2a22"
+   }
+  ],
+  "description": "Ví nhỏ có khóa kéo, đựng thẻ, tiền xu và chìa khóa nhỏ.",
+  "specs": "Chất liệu: da bò\nKhóa kéo kim loại"
+ },
+ {
+  "id": "moc-khoa-da",
+  "name": "Móc khóa da thuần chay",
+  "price": 165000,
+  "category": "keychains",
+  "shape": "key",
+  "featured": true,
+  "order": 5,
+  "colors": [
+   {
+    "name": "Nâu cam",
+    "hex": "#b8652e"
+   },
+   {
+    "name": "Đen",
+    "hex": "#1c1c1c"
+   },
+   {
+    "name": "Xanh navy",
+    "hex": "#2f4a78"
+   },
+   {
+    "name": "Đỏ đô",
+    "hex": "#8a2a22"
+   },
+   {
+    "name": "Xanh rêu",
+    "hex": "#2c4a2a"
+   }
+  ],
+  "description": "Móc khóa da PU mềm, khắc tên hoặc chữ cái ở mặt trước.",
+  "specs": "Chất liệu: da thuần chay\nKích thước: 8 x 3 cm"
+ },
+ {
+  "id": "the-hanh-ly",
+  "name": "Thẻ hành lý",
+  "price": 229000,
+  "category": "travel",
+  "shape": "tag",
+  "featured": true,
+  "order": 6,
+  "colors": [
+   {
+    "name": "Xanh navy",
+    "hex": "#22346b"
+   },
+   {
+    "name": "Đen",
+    "hex": "#1c1c1c"
+   },
+   {
+    "name": "Đỏ đô",
+    "hex": "#8a2a22"
+   },
+   {
+    "name": "Nâu cam",
+    "hex": "#b8652e"
+   }
+  ],
+  "description": "Thẻ hành lý vân Saffiano, dễ nhận ra vali của bạn trên băng chuyền.",
+  "specs": "Chất liệu: da vân Saffiano\nKhóa gài kim loại"
+ },
+ {
+  "id": "day-deo-the",
+  "name": "Dây đeo thẻ hai tông",
+  "price": 295000,
+  "category": "travel",
+  "shape": "lan",
+  "featured": false,
+  "order": 7,
+  "colors": [
+   {
+    "name": "Đỏ đô",
+    "hex": "#8a2a22"
+   },
+   {
+    "name": "Xanh navy",
+    "hex": "#22346b"
+   },
+   {
+    "name": "Xanh rêu",
+    "hex": "#2c4a2a"
+   },
+   {
+    "name": "Đen",
+    "hex": "#1c1c1c"
+   }
+  ],
+  "description": "Dây đeo thẻ nhân viên phối hai màu, hợp làm quà tặng doanh nghiệp.",
+  "specs": "Chất liệu: da bò\nChiều dài dây: 80 cm"
+ },
+ {
+  "id": "bao-ho-chieu",
+  "name": "Bao hộ chiếu",
+  "price": 355000,
+  "category": "travel",
+  "shape": "pass",
+  "featured": false,
+  "order": 8,
+  "colors": [
+   {
+    "name": "Nâu bò",
+    "hex": "#9a5a2c"
+   },
+   {
+    "name": "Đen",
+    "hex": "#1c1c1c"
+   },
+   {
+    "name": "Xanh navy",
+    "hex": "#2f4a78"
+   },
+   {
+    "name": "Đỏ đô",
+    "hex": "#8a2a22"
+   },
+   {
+    "name": "Xanh rêu",
+    "hex": "#2c4a2a"
+   }
+  ],
+  "description": "Bao hộ chiếu có ngăn thẻ và vé, khắc tên chủ nhân ở bên ngoài.",
+  "specs": "Chất liệu: da bò\nKích thước: 14 x 10 cm"
+ },
+ {
+  "id": "khung-anh-de-ban",
+  "name": "Khung ảnh da để bàn",
+  "price": 259000,
+  "category": "frames",
+  "shape": "frame",
+  "featured": true,
+  "order": 10,
+  "colors": [
+   {
+    "name": "Nâu bò",
+    "hex": "#9a5a2c"
+   },
+   {
+    "name": "Đen",
+    "hex": "#1c1c1c"
+   },
+   {
+    "name": "Xanh navy",
+    "hex": "#2f4a78"
+   },
+   {
+    "name": "Đỏ đô",
+    "hex": "#8a2a22"
+   }
+  ],
+  "description": "Khung ảnh bọc da để bàn, khắc tên hoặc lời nhắn ở góc khung. Là món quà lưu giữ kỷ niệm.\n- Da bò bọc ngoài, mặt sau có chân đỡ\n- Khắc tên miễn phí",
+  "specs": "Chất liệu: da bò\nCỡ ảnh: 10 x 15 cm"
+ },
+ {
+  "id": "khung-anh-kho-lon",
+  "name": "Khung ảnh da khổ lớn",
+  "price": 359000,
+  "category": "frames",
+  "shape": "frame",
+  "featured": false,
+  "order": 11,
+  "colors": [
+   {
+    "name": "Nâu",
+    "hex": "#a0522d"
+   },
+   {
+    "name": "Đen",
+    "hex": "#1c1c1c"
+   },
+   {
+    "name": "Xám nâu",
+    "hex": "#7e7660"
+   }
+  ],
+  "description": "Khung ảnh da khổ lớn, hợp để góc làm việc hoặc quà tặng doanh nghiệp.",
+  "specs": "Chất liệu: da bò\nCỡ ảnh: 15 x 21 cm"
+ }
+]
