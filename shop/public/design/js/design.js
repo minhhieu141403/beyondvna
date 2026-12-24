@@ -22,7 +22,12 @@
   function hasContent() { return content().length > 0; }
   // Vùng được phép đặt chữ do admin chọn trên ảnh sản phẩm (tỉ lệ 0..1)
   // Hình ảnh/tranh nét được đặt trên cả thân ví (rộng hơn vùng chữ)
-  function objZone(o) { return o && o.lineArt ? { l: 0.23 * LW, t: 0.19 * LH, w: 0.54 * LW, h: 0.59 * LH } : zonePx(); }
+  function objZone(o) { // vùng được phép kéo tới
+    if (o && o.lineArt) return { l: 0.23 * LW, t: 0.19 * LH, w: 0.54 * LW, h: 0.59 * LH };
+    var z = zonePx();
+    if (isWalletProduct()) { var top = Math.min(z.t, 0.19 * LH); z.h += z.t - top; z.t = top; } // ví: chữ, ký hiệu kéo lên được cao bằng hình
+    return z;
+  }
   function zonePx() { var z = P.zone; return { l: z.x * LW, t: z.y * LH, w: z.w * LW, h: z.h * LH }; }
   // Ảnh sản phẩm theo màu (admin tải ở trang quản trị)
   function imgFor(p, ci) {
@@ -161,7 +166,8 @@
     $('fsz').onchange = function () { setSize(+this.value); };
     $('szm').onclick = function () { setSize((+$('fsz').value || 12) - 1); };
     $('szp').onclick = function () { setSize((+$('fsz').value || 12) + 1); };
-    $('pdel').onclick = del;
+    $('pdel').onclick = del; $('pdel').textContent = 'Xoá';
+    initCart();
     var cb = document.createElement('button'); cb.type = 'button'; cb.id = 'ctr'; cb.className = 'sb'; cb.dataset.need = 'obj'; cb.title = 'Căn giữa theo chiều ngang'; cb.textContent = '⇔ Căn giữa';
     $('undo').parentNode.insertBefore(cb, $('undo'));
     cb.onclick = function () {
@@ -180,6 +186,120 @@
       if (hasContent() && !confirm('Đổi sản phẩm sẽ xóa thiết kế hiện tại. Tiếp tục?')) return;
       location.hash = '';
     };
+  }
+
+  // ---------- Thêm thiết kế vào giỏ hàng (cửa hàng đọc lại từ IndexedDB) ----------
+  function cartPut(item) {
+    return new Promise(function (ok, fail) {
+      var r = indexedDB.open('beyond', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('cart', { keyPath: 'id' }); };
+      r.onerror = function () { fail(r.error); };
+      r.onsuccess = function () {
+        var db = r.result, tx = db.transaction('cart', 'readwrite');
+        tx.objectStore('cart').put(item);
+        tx.oncomplete = function () { db.close(); ok(); };
+        tx.onerror = tx.onabort = function () { db.close(); fail(tx.error); };
+      };
+    });
+  }
+  var savedSnap = null; // thiết kế vừa thêm vào giỏ, để không hỏi lại khi rời trang
+  function cartCount() { // số lượng trong giỏ = sản phẩm thường + thiết kế riêng
+    var n = 0;
+    try { (JSON.parse(localStorage.getItem('beyondCart')) || []).forEach(function (l) { n += l.q; }); } catch (e) {}
+    var r = indexedDB.open('beyond', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('cart', { keyPath: 'id' }); };
+    r.onsuccess = function () {
+      var db = r.result, q = db.transaction('cart').objectStore('cart').getAll();
+      q.onsuccess = function () { q.result.forEach(function (d) { n += d.qty; }); $('hcnt').textContent = n; db.close(); };
+    };
+  }
+  function headerCart() { // nút giỏ hàng trên đầu trang
+    var a = document.createElement('a');
+    a.href = '/#gio-hang'; a.id = 'hcart'; a.setAttribute('aria-label', 'Mở giỏ hàng');
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><b id="hcnt">0</b>';
+    a.onclick = function (e) { e.preventDefault(); openCartBox(); };
+    $('hd').querySelector('.hr').appendChild(a);
+    cartCount(); window.addEventListener('pageshow', cartCount);
+  }
+  function makeItem(combo) { // gói thiết kế hiện tại thành một dòng giỏ hàng
+    var item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), product: P.key, name: P.name, price: P.price, color: colorName(), qty: 1 };
+    item.hex = (P.colors.filter(function (x) { return x.name === item.color; })[0] || P.colors[0]).hex;
+    item.texts = content().filter(isText).map(function (o) { return String(o.text || '').trim(); }).filter(Boolean).slice(0, 8);
+    if (combo) { item.caseModel = CASE_MODELS[CV.model][0]; item.caseColor = CASE_COLORS[CV.color][0]; item.casePrice = CASE_PRICE; }
+    return exportBlobs().then(function (f) { item.pdf = f[0]; item.preview = f[1]; return item; });
+  }
+  function initCart() {
+    var b = document.createElement('button'), a = document.createElement('a');
+    b.type = 'button'; b.className = 'btn o'; b.id = 'addCart'; b.textContent = 'Thêm vào giỏ hàng';
+    a.href = '/#gio-hang'; a.className = 'lab cartlink'; a.textContent = 'Xem giỏ hàng'; a.hidden = true; a.onclick = function (e) { e.preventDefault(); openCartBox(); };
+    $('order').insertAdjacentElement('afterend', b); b.insertAdjacentElement('afterend', a);
+    b.onclick = function () {
+      if (!hasContent()) { toast('Hãy thêm nội dung trước'); return; }
+      b.disabled = true;
+      makeItem(false).then(cartPut)
+        .then(function () { a.hidden = false; savedSnap = hist[hi]; cartCount(); toast('Đã thêm vào giỏ hàng'); })
+        .catch(function () { toast('Chưa thêm được vào giỏ, hãy thử lại'); })
+        .then(function () { b.disabled = false; });
+    };
+  }
+
+
+  // ---------- Giỏ hàng ngay trên trang thiết kế (không phải rời sang trang chủ) ----------
+  function idbCart(mode, fn) {
+    return new Promise(function (ok) {
+      var r = indexedDB.open('beyond', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('cart', { keyPath: 'id' }); };
+      r.onerror = function () { ok([]); };
+      r.onsuccess = function () {
+        var db = r.result, tx = db.transaction('cart', mode), q = fn(tx.objectStore('cart'));
+        tx.oncomplete = function () { db.close(); ok(q && q.result || []); };
+        tx.onerror = tx.onabort = function () { db.close(); ok([]); };
+      };
+    });
+  }
+  var cartUrls = [];
+  function cartBoxDraw() {
+    cartUrls.forEach(function (u) { URL.revokeObjectURL(u); }); cartUrls = [];
+    var box = $('cartlist'), sum = 0, n = 0, norm = [];
+    try { norm = (JSON.parse(localStorage.getItem('beyondCart')) || []); } catch (e) {}
+    idbCart('readonly', function (s) { return s.getAll(); }).then(function (ds) {
+      box.innerHTML = '';
+      ds.forEach(function (d) {
+        var unit = (+d.price || 0) + (+d.casePrice || 0), q = +d.qty || 1; sum += unit * q; n += q;
+        var url = d.preview ? URL.createObjectURL(d.preview) : ''; if (url) cartUrls.push(url);
+        var row = document.createElement('div'); row.className = 'cli';
+        row.innerHTML = (url ? '<img alt="Ảnh thiết kế" src="' + url + '">' : '<span class="cph"></span>') +
+          '<div><b>' + esc(d.name) + ' (tự thiết kế)</b><small>Màu: ' + esc(d.color || '') + '</small>' +
+          (d.texts && d.texts.length ? '<small>Khắc: ' + d.texts.map(esc).join(' / ') + '</small>' : '') +
+          (d.caseModel ? '<small>Combo ốp: ' + esc(d.caseModel) + ' · ' + esc(d.caseColor) + ' (+' + fmt(d.casePrice) + ')</small>' : '') +
+          '<small>' + q + ' × ' + fmt(unit) + '</small></div><button type="button" class="chg" aria-label="Xóa">Xóa</button>';
+        row.lastChild.onclick = function () { idbCart('readwrite', function (s) { return s.delete(d.id); }).then(function () { cartBoxDraw(); cartCount(); }); };
+        box.appendChild(row);
+      });
+      norm.forEach(function (l, i) {
+        var q = +l.q || 1, price = (l.p && +l.p.p) || 0; sum += price * q; n += q;
+        var row = document.createElement('div'); row.className = 'cli';
+        row.innerHTML = '<span class="cph" style="background:' + esc(l.c || '#ccc') + '"></span><div><b>' + esc(l.p && l.p.n) + '</b>' + (l.t ? '<small>Khắc: ' + esc(l.t) + '</small>' : '') + '<small>' + q + ' × ' + fmt(price) + '</small></div><button type="button" class="chg" aria-label="Xóa">Xóa</button>';
+        row.lastChild.onclick = function () { norm.splice(i, 1); try { localStorage.setItem('beyondCart', JSON.stringify(norm)); } catch (e) {} cartBoxDraw(); cartCount(); };
+        box.appendChild(row);
+      });
+      if (!n) box.innerHTML = '<p class="lab">Giỏ hàng đang trống.</p>';
+      $('carttot').innerHTML = '<span>Tạm tính</span><b>' + fmt(sum) + '</b>';
+      $('cartgo').disabled = !n;
+    });
+  }
+  function openCartBox() {
+    if (!$('cartmo')) {
+      var mo = document.createElement('div'); mo.className = 'mo'; mo.id = 'cartmo'; mo.hidden = true;
+      mo.innerHTML = '<div class="mb cartb"><button class="mx" id="cartx" type="button" aria-label="Đóng">×</button><h2>Giỏ hàng</h2><div id="cartlist"></div><div class="ctot" id="carttot"></div>' +
+        '<div class="cact"><button type="button" class="btn o sm" id="cartkeep">Tiếp tục thiết kế</button><button type="button" class="btn sm" id="cartgo">Đặt hàng</button></div></div>';
+      document.body.appendChild(mo);
+      var close = function () { mo.hidden = true; };
+      $('cartx').onclick = close; $('cartkeep').onclick = close;
+      mo.addEventListener('mousedown', function (e) { if (e.target === mo) close(); });
+      $('cartgo').onclick = function () { location.href = '/#thanh-toan'; };
+    }
+    $('cartmo').hidden = false; cartBoxDraw();
   }
 
   // ---------- Kiểm tra thiết kế ----------
@@ -237,6 +357,9 @@
     ['iPhone 16e', 75, 150, 'one'], ['iPhone 16', 75, 151, 'vert'], ['iPhone 16 Plus', 81, 164, 'vert'], ['iPhone 16 Pro', 75, 153, 'pro'], ['iPhone 16 Pro Max', 81, 166, 'pro'],
     ['iPhone 17e', 75, 150, 'one'], ['iPhone 17', 75, 153, 'vert'], ['iPhone Air', 78, 159, 'air'], ['iPhone 17 Pro', 75, 153, 'bar'], ['iPhone 17 Pro Max', 81, 166, 'bar'],
     ['iPhone 18 Pro', 75, 153, 'bar'], ['iPhone 18 Pro Max', 81, 166, 'bar']];
+  // GIÁ ỐP KHI ĐẶT COMBO VÍ + ỐP (đồng): sửa giá ở đây
+  var CASE_PRICE = 129000;
+  var COMBO = null; // combo đang đặt ngay: { model, color, price }
   // BẢNG MÀU ỐP: sửa mã màu ở đây
   var CASE_COLORS = [['Trắng kem', '#F6F0E4'], ['Vàng sữa', '#F6E8C0'], ['Cam', '#F96D0A'], ['Hồng phấn', '#EFD0CE'], ['Đỏ anh đào', '#5E2E4A'], ['Đỏ mận', '#702F34'],
     ['Tím nhạt', '#D3BFE0'], ['Xanh baby', '#D6E9F8'], ['Xanh da trời', '#8FA6EA'], ['Navy', '#2C3454'], ['Xám nhạt', '#C4C3C5'], ['Xám titan', '#AA9D8D'], ['Xám than', '#4F4E52'], ['Đen', '#222225']];
@@ -365,6 +488,7 @@
     }
     $('cvhint').textContent = CV.attached ? 'Đã gắn ví. Kéo ra để tháo.' : 'Kéo ví vào khung nét đứt trên ốp';
     $('cvcn').textContent = 'Màu ốp: ' + CASE_COLORS[CV.color][0];
+    $('cvpr').innerHTML = 'Combo: ví ' + fmt(P.price) + ' + ốp ' + fmt(CASE_PRICE) + ' = <b>' + fmt(P.price + CASE_PRICE) + '</b>';
   }
   function cvPoint(e) { var r = CV.cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * CV.cv.width / r.width, y: (e.clientY - r.top) * CV.cv.height / r.height }; }
   function cvHit(p) { var r = cvWalletRect(cvLayout()); return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h; }
@@ -373,7 +497,8 @@
     var mo = document.createElement('div'); mo.className = 'mo'; mo.id = 'cvmo'; mo.hidden = true;
     mo.innerHTML = '<div class="mb cvb"><button class="mx" id="cvx" aria-label="Đóng">×</button><h2>Xem trước trên ốp</h2>' +
       '<select id="cvmodel" class="cvsel" aria-label="Dòng iPhone"></select><canvas id="cvc" width="880" height="1100"></canvas>' +
-      '<p class="lab cvt" id="cvhint"></p><p class="lab cvt" id="cvcn"></p><div class="cvsw" id="cvsw"></div></div>';
+      '<p class="lab cvt" id="cvhint"></p><p class="lab cvt" id="cvcn"></p><div class="cvsw" id="cvsw"></div>' +
+      '<div class="cvcb"><p class="cvpr" id="cvpr"></p><button type="button" class="btn o sm" id="cvadd">Thêm combo ví + ốp vào giỏ</button><button type="button" class="btn sm" id="cvbuy">Đặt combo ngay</button></div></div>';
     document.body.appendChild(mo);
     CV.cv = $('cvc'); CV.g = CV.cv.getContext('2d');
     CASE_MODELS.forEach(function (m, i) { $('cvmodel').add(new Option(m[0], i)); });
@@ -384,6 +509,12 @@
       $('cvsw').appendChild(b);
     });
     $('cvx').onclick = function () { mo.hidden = true; };
+    $('cvadd').onclick = function () {
+      var b = this; b.disabled = true;
+      makeItem(true).then(cartPut).then(function () { savedSnap = hist[hi]; cartCount(); toast('Đã thêm combo vào giỏ hàng'); mo.hidden = true; openCartBox(); })
+        .catch(function () { toast('Chưa thêm được vào giỏ, hãy thử lại'); }).then(function () { b.disabled = false; });
+    };
+    $('cvbuy').onclick = function () { COMBO = { model: CASE_MODELS[CV.model][0], color: CASE_COLORS[CV.color][0], price: CASE_PRICE }; mo.hidden = true; openOrder(); };
     mo.addEventListener('click', function (e) { if (e.target === mo) mo.hidden = true; });
     CV.cv.addEventListener('touchstart', function (e) { if (cvHit(cvPoint(e.touches[0]))) e.preventDefault(); }, { passive: false });
     CV.cv.addEventListener('pointerdown', function (e) {
@@ -464,12 +595,12 @@
   function openOrder() {
     if (!hasContent()) { toast('Hãy thêm chữ vào thiết kế trước'); return; }
     $('mform').hidden = false; $('mdone').hidden = true; $('oerr').textContent = '';
-    $('msum').textContent = P.name + ' · màu ' + colorName() + ' · ' + P.w + ' × ' + P.h + ' mm · đơn giá ' + fmt(P.price);
+    $('msum').textContent = P.name + ' · màu ' + colorName() + ' · ' + P.w + ' × ' + P.h + ' mm · đơn giá ' + fmt(P.price) + (COMBO ? ' + ốp ' + COMBO.model + ' (' + COMBO.color + ') ' + fmt(COMBO.price) : '');
     $('mlogin').innerHTML = ME ? '' : 'Bạn đang đặt với tư cách khách. <a href="/account/?next=%2Fdesign%2F" style="text-decoration:underline">Đăng nhập</a> để theo dõi đơn (thiết kế hiện tại sẽ không được lưu khi chuyển trang).';
     if (ME) { if (!$('oname').value) $('oname').value = ME.name || ''; if (!$('ophone').value) $('ophone').value = ME.phone || ''; if (!$('omail').value) $('omail').value = ME.email || ''; }
     totals(); $('mo').hidden = false;
   }
-  function totals() { var q = Math.min(99, Math.max(1, parseInt($('oqty').value, 10) || 1)); $('mtot').innerHTML = 'Tạm tính: <b>' + fmt(P.price * q) + '</b> (chưa gồm phí vận chuyển nếu có)'; }
+  function totals() { var q = Math.min(99, Math.max(1, parseInt($('oqty').value, 10) || 1)); $('mtot').innerHTML = 'Tạm tính: <b>' + fmt((P.price + (COMBO ? COMBO.price : 0)) * q) + '</b> (chưa gồm phí vận chuyển nếu có)'; }
 
   // ---------- Thanh toán chuyển khoản: dùng module dùng chung trong thư mục /payment ----------
   function loadPay() {
@@ -494,12 +625,14 @@
     exportBlobs().then(function (b) {
       var fd = new FormData();
       fd.append('product', P.key); fd.append('color', colorName()); fd.append('qty', $('oqty').value); fd.append('name', name); fd.append('phone', phone);
-      fd.append('email', $('omail').value.trim()); fd.append('address', addr); fd.append('note', $('onote').value.trim());
+      fd.append('email', $('omail').value.trim()); fd.append('address', addr); fd.append('note', $('onote').value.trim() + (COMBO ? ($('onote').value.trim() ? ' | ' : '') + 'Combo ốp: ' + COMBO.model + ' · ' + COMBO.color + ' (+' + fmt(COMBO.price) + ' × ' + $('oqty').value + ')' : ''));
+      if (COMBO) { fd.append('caseModel', COMBO.model); fd.append('caseColor', COMBO.color); fd.append('casePrice', COMBO.price); }
       fd.append('pdf', b[0], 'design.pdf'); fd.append('preview', b[1], 'preview.jpg');
       return fetch('/api/designs', { method: 'POST', body: fd, credentials: 'same-origin' });
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || 'Không gửi được'); return d; }); })
       .then(function (d) {
         $('mform').hidden = true; $('mdone').hidden = false;
+        if (COMBO) d.total = (+d.total || 0) + COMBO.price * Math.min(99, Math.max(1, parseInt($('oqty').value, 10) || 1)); // số tiền khách cần chuyển gồm cả ốp
         showPayment(d);
       })
       .catch(function (e) { $('oerr').textContent = e.message; })
@@ -728,6 +861,13 @@
     return { cv: oc, thickPx: (o.thick * 2 - 1) * Z };
   }
   var LA_MAX_INK = 0.11; // tỉ lệ nét tối đa trong khung hình (lớn hơn sẽ tự lược bớt)
+  function isLineArt(img) { // nền sáng và rất ít sắc xám: ảnh đã là tranh nét, chỉ cần xoá phông
+    var c = document.createElement('canvas'), n = 300; c.width = c.height = n;
+    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, n, n); g.drawImage(img, 0, 0, n, n);
+    var d = g.getImageData(0, 0, n, n).data, light = 0, mid = 0, i, v;
+    for (i = 0; i < d.length; i += 4) { v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; if (v > 215) light++; else if (v > 80) mid++; }
+    return light / (n * n) > 0.7 && mid / (n * n) < 0.08;
+  }
   function laTargetMM() { var z = zonePx(); return Math.min(z.w, z.h) * 0.7 / S; } // cỡ mặc định của hình trên ví (mm)
   function laRender() {
     if (!LA.src) return;
@@ -735,10 +875,10 @@
     var r = makeLineArt(LA.src, o), pv = $('laPv'), g = pv.getContext('2d');
     g.clearRect(0, 0, pv.width, pv.height); g.fillStyle = '#fff'; g.fillRect(0, 0, pv.width, pv.height);
     LA.out = r ? r.cv : null;
-    if (!r) { $('laInfo').textContent = 'Không tìm thấy nét nào. Hãy tăng "Độ chi tiết".'; return; }
+    if (!r) { $('laInfo').textContent = 'Không tìm thấy nét nào. Hãy chọn ảnh khác rõ hơn.'; return; }
     var k = Math.min(pv.width / r.cv.width, pv.height / r.cv.height) * 0.95;
     g.drawImage(r.cv, (pv.width - r.cv.width * k) / 2, (pv.height - r.cv.height * k) / 2, r.cv.width * k, r.cv.height * k);
-    $('laInfo').textContent = LA.mode === 'keep' ? 'Đã xoá phông, giữ nguyên nét vẽ của bạn.' : 'Hình đã được lược bớt chi tiết để khi khắc không bị cháy.';
+    $('laInfo').textContent = 'Đã chuyển thành tranh nét và xoá phông.';
   }
   function laAdd() {
     if (!LA.out) { toast('Chưa có hình để thêm'); return; }
@@ -749,12 +889,12 @@
       canvas.add(im); canvas.setActiveObject(im); canvas.requestRenderAll(); $('lamo').hidden = true; toast('Đã thêm hình. Kéo để đổi vị trí, kéo góc để đổi cỡ.');
     });
   }
-  function laQuota() { // hiện nút AI nếu server đã bật và còn lượt
-    var box = $('laAiBox'); box.hidden = true;
+  function laQuota() { // hiện nút AI nếu server đã bật; hết lượt thì khoá nút
+    var btn = $('laAi'), note = $('laAiNote'); btn.hidden = note.hidden = true;
     fetch('/api/ai/quota', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (q) {
       if (!q || !q.enabled) return;
-      box.hidden = false; $('laAi').disabled = q.left <= 0;
-      $('laAiLeft').textContent = q.left > 0 ? 'Còn ' + q.left + ' lượt hôm nay' : 'Hôm nay đã hết lượt';
+      btn.hidden = note.hidden = false; btn.disabled = q.left <= 0;
+      btn.title = q.left <= 0 ? 'Tạm thời chưa dùng được, hãy thử lại vào ngày mai' : '';
     }).catch(function () {});
   }
   function laAI() {
@@ -768,8 +908,7 @@
       .then(function (j) {
         var im = new Image();
         im.onload = function () { // ảnh AI là nét đen nền trắng: chuyển sang chế độ xoá phông để đặt lên ví
-          LA.src = im; LA.mode = 'keep'; document.querySelector('input[name=lamode][value=keep]').checked = true; laRender();
-          $('laAiLeft').textContent = 'Đã làm nét bằng AI. Còn ' + j.left + ' lượt hôm nay';
+          LA.src = im; LA.mode = 'keep'; laRender();
         };
         im.src = j.image;
       })
@@ -782,7 +921,7 @@
     var fr = new FileReader();
     fr.onload = function () {
       var im = new Image();
-      im.onload = function () { LA.src = im; LA.mode = 'convert'; document.querySelector('input[name=lamode][value=convert]').checked = true; $('lamo').hidden = false; laRender(); laQuota(); };
+      im.onload = function () { LA.src = im; LA.mode = isLineArt(im) ? 'keep' : 'convert'; $('lamo').hidden = false; laRender(); laQuota(); };
       im.onerror = function () { toast('Không đọc được ảnh này'); };
       im.src = fr.result;
     };
@@ -792,10 +931,8 @@
     var mo = document.createElement('div'); mo.className = 'mo'; mo.id = 'lamo'; mo.hidden = true;
     mo.innerHTML = '<div class="mb lab-box"><button class="mx" id="lax" aria-label="Đóng">×</button><h2>Ảnh thành tranh nét</h2>' +
       '<canvas id="laPv" width="440" height="440" class="lapv"></canvas><p class="lab cvt" id="laInfo"></p>' +
-      '<div class="lamode"><label><input type="radio" name="lamode" value="convert" checked> Chuyển ảnh thành tranh nét</label>' +
-      '<label><input type="radio" name="lamode" value="keep"> Ảnh của tôi đã là tranh nét (chỉ xoá phông)</label></div>' +
-      '<div class="laai" id="laAiBox" hidden><span class="lab">Bấm làm nét để gửi ảnh đến Cloudflare xử lý.</span><button type="button" class="btn o sm" id="laAi">Làm nét bằng AI</button><span class="lab" id="laAiLeft"></span></div>' +
-      '<div class="lbt"><button type="button" class="btn o sm" id="laAgain">Chọn ảnh khác</button> <button type="button" class="btn sm" id="laGo">Thêm vào ví</button></div></div>';
+      '<p class="lab laai" id="laAiNote" hidden>Làm nét bằng AI sẽ gửi ảnh đến Cloudflare xử lý.</p>' +
+      '<div class="lbt"><button type="button" class="btn o sm" id="laAi" hidden>Làm nét bằng AI</button><button type="button" class="btn o sm" id="laAgain">Chọn ảnh khác</button><button type="button" class="btn sm" id="laGo">Thêm vào ví</button></div></div>';
     document.body.appendChild(mo);
     var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true; fi.id = 'laFile'; document.body.appendChild(fi);
     fi.onchange = function () { laOpen(fi.files[0]); fi.value = ''; };
@@ -808,12 +945,6 @@
     mo.addEventListener('mousedown', function (e) { if (e.target === mo) mo.hidden = true; });
     $('laAgain').onclick = function () { fi.click(); };
     $('laGo').onclick = laAdd; $('laAi').onclick = laAI;
-    [].forEach.call(mo.querySelectorAll('input[name=lamode]'), function (r) {
-      r.onchange = function () {
-        LA.mode = r.value;
-        laRender();
-      };
-    });
   }
 
   // ---------- Khởi động ----------
@@ -828,6 +959,7 @@
     fit();
   }
   function init() {
+    headerCart();
     fitHeader(); window.addEventListener('resize', fitHeader);
     if (!window.fabric || !window.jspdf) { $('pkg').innerHTML = '<p class="lab">Không tải được thư viện thiết kế (fabric.js, jsPDF). Hãy kiểm tra kết nối mạng.</p>'; return; }
     FONTS.forEach(function (f) { var o = document.createElement('option'); o.value = f[0]; o.textContent = f[0] + (f[1] ? '' : ' (không dấu)'); $('fnt').appendChild(o); });
@@ -838,7 +970,12 @@
     });
     Promise.all(FNAMES.map(loadFont)).then(function () { if (canvas) canvas.requestRenderAll(); });
 
-    $('order').onclick = openOrder; $('mx').onclick = function () { $('mo').hidden = true; };
+    $('order').onclick = function () { COMBO = null; openOrder(); }; $('mx').onclick = function () { $('mo').hidden = true; };
+    $('mo').addEventListener('mousedown', function (e) { if (e.target === $('mo')) $('mo').hidden = true; });
+    document.addEventListener('keydown', function (e) { // Esc: đóng hộp thoại đang mở trên cùng
+      if (e.key !== 'Escape') return;
+      var m = [].slice.call(document.querySelectorAll('.mo')).filter(function (x) { return !x.hidden; }).pop(); if (m) m.hidden = true;
+    });
     $('oqty').oninput = totals; $('ogo').onclick = submitOrder;
     $('dlpdf').onclick = function () {
       if (isWalletProduct()) { openCasePreview(); return; }
